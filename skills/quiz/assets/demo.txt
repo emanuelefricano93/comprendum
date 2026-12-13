@@ -1,0 +1,63 @@
+lang: it
+topic: Come funziona il DNS
+mode: chat
+
+Q: Un resolver con la cache vuota deve trovare l'IP di `www.esempio.it`. Come procede?
++ Interroga in sequenza root, server di .it e server di esempio.it
+= Il resolver scende la gerarchia un livello alla volta: ogni server indica il successivo, e solo quello di `esempio.it` conosce l'indirizzo.
+- Chiede a un server root, che conserva l'IP di ogni sito
+= Il root sta in cima alla gerarchia, ma conosce solo i server dei domini come `.it` e `.com`.
+- Chiede a tutti i resolver vicini finché uno conosce la risposta
+= Sembra una rete di passaparola, ma il DNS segue una gerarchia precisa.
+- Interroga subito il server di esempio.it, di cui conosce l'indirizzo
+= È l'ultimo passo, ma con la cache vuota non sa ancora dove si trovi quel server.
+? Pensa a come troveresti una via partendo solo dal nome della nazione.
+> Il DNS è organizzato come un albero: ogni livello sa soltanto a chi delegare quello sotto.
+
+Q: Hai cambiato l'IP del sito, con TTL di 24 ore. Dopo un'ora alcuni utenti vedono ancora il vecchio server. Perché?
++ I loro resolver conservano il vecchio indirizzo finché non scade
+= Per tutta la durata del TTL il resolver usa la copia in cache e non chiede nulla al server autoritativo.
+- I server root non hanno ancora ricevuto il nuovo indirizzo
+= I root non conservano mai gli indirizzi dei singoli siti.
+- Il nuovo indirizzo si sta ancora copiando su tutti i resolver
+= Si parla spesso di "propagazione", ma nessuno invia copie: sono le vecchie a scadere.
+- Il server autoritativo pubblica le modifiche dopo un giorno
+= Il TTL riguarda chi conserva la risposta, non chi la pubblica.
+? Chi risponde davvero a quegli utenti: il tuo server DNS o qualcuno a metà strada?
+> Il TTL dice per quanto tempo una risposta può essere riutilizzata senza chiederla di nuovo.
+
+Q: Domani sposti il sito su un nuovo server. Cosa fai oggi per ridurre al minimo i disagi?
++ Abbasso il TTL, così domani le vecchie copie scadono in fretta
+= Va fatto in anticipo: le copie già in cache seguono il TTL vecchio e devono avere il tempo di scadere.
+- Alzo il TTL, così il nuovo indirizzo resta valido più a lungo
+= Più TTL significa più stabilità, ma anche vecchie copie che durano di più.
+- Svuoto la cache del mio computer, così si aggiorna per tutti
+= Aiuta solo te: i resolver degli altri utenti hanno la loro cache.
+- Cancello il record oggi, così domani nessuno usa quello vecchio
+= Eviteresti il vecchio indirizzo, ma il sito sarebbe irraggiungibile già da oggi.
+? Quale valore decide quanto a lungo sopravvive un'informazione vecchia?
+> Un TTL alto riduce le richieste, uno basso rende i cambiamenti più rapidi.
+
+Q: `shop.esempio.it` è un CNAME verso `negozio.fornitore.com`. Il fornitore cambia il proprio IP. Cosa devi fare?
++ Niente, perché il mio record punta a un nome e non a un IP
+= Il CNAME è un alias: il resolver segue il nome e trova da solo l'indirizzo aggiornato dal fornitore.
+- Aggiornare il CNAME inserendo il nuovo indirizzo IP
+= Un CNAME contiene sempre un nome, mai un indirizzo IP.
+- Aggiungere accanto al CNAME un record A con il nuovo IP
+= Un nome che ha un CNAME non può avere anche un record A.
+- Ricreare il CNAME, perché rilegga l'indirizzo del fornitore
+= Il CNAME non memorizza l'indirizzo: viene seguito a ogni risoluzione.
+? Che cosa c'è scritto, letteralmente, dentro quel record?
+> Un record A associa un nome a un indirizzo, un CNAME associa un nome a un altro nome.
+
+Q: Il server autoritativo di `esempio.it` si spegne per 10 minuti. Il TTL è di un'ora. Cosa succede?
++ Il sito resta raggiungibile per chi ha l'indirizzo ancora in cache
+= La cache copre le interruzioni brevi. Chi invece deve chiedere l'indirizzo per la prima volta riceve un errore.
+- Il sito sparisce subito per tutti, perché nessuno può risolverlo
+= Sarebbe vero senza cache, cioè se ogni visita interrogasse il server autoritativo.
+- Non cambia nulla per nessuno, perché risponde il server root
+= Il root non può sostituirlo: non conosce gli indirizzi dei siti.
+- Il sito si spegne, perché il DNS trasporta anche le sue pagine
+= Il DNS fornisce solo l'indirizzo: le pagine arrivano direttamente dal server web.
+? Distingui chi ha visitato il sito poco fa da chi lo visita per la prima volta.
+> Finché una risposta è in cache, il resolver non ha bisogno di contattare il server autoritativo.

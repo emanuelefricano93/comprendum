@@ -1,0 +1,12 @@
+{
+  "name": "comprendum",
+  "description": "Giochi per verificare la comprensione",
+  "owner": { "name": "emanuelefricano" },
+  "plugins": [
+    {
+      "name": "comprendum",
+      "source": "./",
+      "description": "Comprendo? Scoprilo. Giochi per verificare se hai davvero capito l'argomento della chat."
+    }
+  ]
+}

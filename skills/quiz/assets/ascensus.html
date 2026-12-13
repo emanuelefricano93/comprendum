@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascensus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 28 18 5l12 23z' fill='%23c2410c'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#eef3f4, #101c24);
+    --card: light-dark(#ffffff, #182832);
+    --ink: light-dark(#14262f, #e8f0f2);
+    --muted: light-dark(#4b616b, #a3b7c0);
+    --line: light-dark(#b9c8cd, #3a505c);
+    --accent: light-dark(#b23c0a, #ff9d66);
+    --on-accent: light-dark(#ffffff, #2a1003);
+    --good: light-dark(#1a6b45, #74d6a4);
+    --good-bg: light-dark(#e2f3ea, #143528);
+    --bad: light-dark(#a5263a, #ff9aa8);
+    --bad-bg: light-dark(#fbe8ea, #41202a);
+    --far: light-dark(#cfdde1, #1b2e39);
+    --rock: light-dark(#5d7f8c, #2d4a58);
+    --snow: light-dark(#ffffff, #cfe0e6);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.5 system-ui, sans-serif;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: 100vh;
+  }
+  .climb {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: 2rem;
+  }
+  .climb > :not(svg) { padding-inline: 2rem; }
+  h1 { font: 600 2rem/1.1 var(--serif); margin: 0; }
+  .topic { color: var(--muted); margin: 0.35rem 0 0; }
+  .score { margin: 1.25rem 0 0; font: 600 2.75rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .score small { font: 400 1rem system-ui, sans-serif; color: var(--muted); }
+  .mountain { flex: 1; min-height: 0; width: 100%; display: block; mask-image: linear-gradient(to right, #000 80%, transparent); }
+  .far { fill: var(--far); }
+  .rock { fill: var(--rock); }
+  .snow { fill: var(--snow); }
+  .trail { fill: none; stroke: var(--snow); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; }
+  .step { fill: var(--rock); stroke: var(--snow); stroke-width: 2; }
+  .step.done { fill: var(--snow); }
+  .camp { fill: var(--snow); stroke: var(--rock); stroke-width: 1.5; stroke-linejoin: round; }
+  .camp.done { fill: var(--accent); stroke: var(--snow); }
+  .climber { transition: transform 0.2s; }
+  .climber circle { fill: var(--accent); stroke: var(--snow); stroke-width: 3; }
+  @media (prefers-reduced-motion: no-preference) {
+    .climber { transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1); }
+    .climber.fall { transition: transform 0.7s cubic-bezier(0.6, 0, 0.9, 0.6); }
+  }
+
+  main { display: flex; flex-direction: column; justify-content: center; padding: 2rem clamp(1.25rem, 5vw, 4.5rem); }
+  .panel { width: 100%; max-width: 42rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--muted); margin: 0 0 0.75rem; }
+  .meta b { color: var(--ink); }
+  h2 { font: 600 clamp(1.35rem, 1rem + 1.4vw, 1.8rem)/1.3 var(--serif); margin: 0 0 1.5rem; text-wrap: pretty; overflow-wrap: anywhere; }
+  h2:focus, .verdict:focus { outline: none; }
+  h3 { font: 600 1.15rem/1.3 var(--serif); margin: 1.75rem 0 0.5rem; }
+  code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; background: color-mix(in srgb, var(--rock) 18%, transparent); padding: 0.1em 0.3em; border-radius: 4px; }
+  pre { font: 0.9rem/1.5 ui-monospace, Menlo, Consolas, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; margin: 0.75rem 0; }
+  pre code { background: none; padding: 0; font: inherit; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .options { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .option {
+    width: 100%;
+    display: flex;
+    gap: 0.75rem;
+    text-align: start;
+    padding: 0.85rem 1.1rem;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .option:enabled:hover { border-color: var(--accent); }
+  .option b { font-family: var(--serif); color: var(--accent); }
+  .option.removed { opacity: 0.4; text-decoration: line-through; }
+  .option.right { border-color: var(--good); background: var(--good-bg); }
+  .option.right b { color: var(--good); }
+  .option.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .option.wrong b { color: var(--bad); }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+  .tool { background: none; border: 1.5px solid var(--line); border-radius: 999px; padding: 0.45rem 1rem; }
+  .tool:enabled:hover { border-color: var(--accent); }
+  .tool:disabled { color: var(--muted); text-decoration: line-through; border-style: dashed; }
+  .tool.quiet { border-color: transparent; color: var(--muted); text-decoration: none; }
+  .tool.quiet:enabled:hover { text-decoration: underline; }
+  .tool.last { margin-inline-start: auto; }
+  .note { margin: 1rem 0 0; padding: 0.8rem 1.1rem; background: var(--card); border-radius: 10px; border: 1px solid var(--line); }
+  .note p { margin: 0; }
+
+  .feedback { margin-top: 1.25rem; }
+  .verdict { font: 600 1.6rem/1.2 var(--serif); margin: 0 0 0.5rem; }
+  .verdict.right { color: var(--good); }
+  .verdict.wrong { color: var(--bad); }
+  .feedback p { margin: 0.4rem 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.25rem; }
+  .primary { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 0.7rem 1.6rem; font-weight: 600; }
+  .primary:hover { filter: brightness(1.08); }
+
+  .ending .big { font: 600 clamp(2.75rem, 2rem + 4vw, 4.5rem)/1 var(--serif); margin: 0 0 0.75rem; }
+  .ending ul { margin: 0; padding-inline-start: 1.2rem; }
+  .ending li { margin: 0.5rem 0; }
+  .back { margin-top: 1.75rem; padding: 1rem 1.2rem; border-radius: 10px; background: var(--good-bg); }
+
+  dialog { border: 0; border-radius: 14px; padding: 1.5rem; max-width: 24rem; background: var(--card); color: var(--ink); }
+  dialog::backdrop { background: rgb(8 18 24 / 0.55); }
+  dialog p { margin: 0 0 1.25rem; }
+  .error { color: var(--bad); margin-top: 1rem; }
+
+  @media (max-width: 800px) {
+    .layout { display: block; }
+    .climb { position: static; height: auto; padding-top: 1.25rem; }
+    .climb > :not(svg) { padding-inline: 1.25rem; }
+    .score { margin-top: 0.75rem; font-size: 2rem; }
+    .mountain { height: 13rem; flex: none; mask-image: none; }
+    main { padding-top: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <header class="climb">
+    <h1 lang="la">Ascensus</h1>
+    <p class="topic" id="topic"></p>
+    <p class="score"><span id="points">0</span> <small id="points-label"></small></p>
+    <svg class="mountain" id="mountain" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+  </header>
+  <main>
+    <div class="panel" id="panel"></div>
+    <p class="error" id="error" role="alert"></p>
+  </main>
+</div>
+<dialog id="stop" aria-labelledby="stop-text">
+  <p id="stop-text"></p>
+  <div class="actions">
+    <button class="primary" id="stop-no"></button>
+    <button class="tool" id="stop-yes"></button>
+  </div>
+</dialog>
+<script type="module">
+const STRINGS = {
+  it: {
+    points: "punti", question: (n, t) => `Domanda ${n} di ${t}`, stake: (p) => `In palio: ${p} punti`,
+    right: "Risposta esatta!", wrong: "Risposta sbagliata!", was: (l) => `Era ${l}: `, tempting: "Perché poteva trarre in inganno: ",
+    fifty: "50:50", hint: "Indizio", chat: "Torna alla chat", hintIs: "Indizio: ", quoteIs: "Dalla chat: ",
+    next: "Prossima domanda", result: "Vedi il risultato", contest: "Contesta la domanda", contested: "Contestata: ne parlate in chat",
+    stop: "Fermati qui", stopText: "Vuoi interrompere la scalata? Le domande rimaste conteranno come non superate.", stopYes: "Sì, fermati", stopNo: "Continua a giocare",
+    climbed: (h) => `Sali al gradino ${h}.`, fell: (h) => h ? `Torni al campo del gradino ${h}.` : "Torni alla base.", stay: (h) => h ? `Resti al campo del gradino ${h}.` : "Resti alla base.",
+    passed: "Significa “ho capito”, e l'hai dimostrato.", failed: "Significa “non ancora”. Ora sai da dove ripartire.",
+    summary: (r, t, p) => `${r} risposte giuste su ${t}, ${p} punti.`, review: "Da rivedere",
+    back: "Torna alla chat: lì trovi la spiegazione dei punti da rivedere e puoi fare domande. Puoi chiudere questa pagina.",
+    lost: "La partita non risponde più. Torna alla chat e avviane una nuova.",
+  },
+  en: {
+    points: "points", question: (n, t) => `Question ${n} of ${t}`, stake: (p) => `At stake: ${p} points`,
+    right: "Correct answer!", wrong: "Wrong answer!", was: (l) => `It was ${l}: `, tempting: "Why it was tempting: ",
+    fifty: "50:50", hint: "Hint", chat: "Back to the chat", hintIs: "Hint: ", quoteIs: "From the chat: ",
+    next: "Next question", result: "See the result", contest: "Contest this question", contested: "Contested: discuss it in the chat",
+    stop: "Stop here", stopText: "Stop the climb? The remaining questions will count as not passed.", stopYes: "Yes, stop", stopNo: "Keep playing",
+    climbed: (h) => `You climb to step ${h}.`, fell: (h) => h ? `You drop to the camp at step ${h}.` : "You drop to the base.", stay: (h) => h ? `You stay at the camp at step ${h}.` : "You stay at the base.",
+    passed: "It means “I understand”, and you have shown it.", failed: "It means “not yet”. Now you know where to start again.",
+    summary: (r, t, p) => `${r} right answers out of ${t}, ${p} points.`, review: "To review",
+    back: "Go back to the chat: it explains what to review, and you can ask questions. You can close this page.",
+    lost: "The game is no longer responding. Go back to the chat and start a new one.",
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+const panel = $("panel");
+const missed = [];
+let t = STRINGS.it;
+let state;
+let number; // toLocaleString in the game's language
+
+// Texts come from the AI: they are only ever inserted as text, with `code` and ``` blocks.
+function rich(text) {
+  return text.split(/(```[\s\S]*?```|`[^`]+`)/).filter(Boolean).map((part) => {
+    if (part.startsWith("```") && part.length > 6) {
+      return el("pre", { tabIndex: 0 }, el("code", {}, part.slice(3, -3).replace(/^[\w+-]*\n/, "").trimEnd()));
+    }
+    if (/^`[^`]+`$/.test(part)) return el("code", {}, part.slice(1, -1));
+    return part;
+  });
+}
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.flat());
+  return node;
+}
+
+async function call(action, body = {}) {
+  $("error").textContent = "";
+  let response;
+  try {
+    response = await fetch(action, { method: "POST", body: JSON.stringify(body) });
+  } catch {
+    $("error").textContent = t.lost;
+    return null;
+  }
+  const data = await response.json();
+  if (response.ok) return data;
+  // Out of step with the game, for instance because of a second tab: start again from its state.
+  location.reload();
+  return null;
+}
+
+// --- Mountain ---
+const svg = (tag, attributes) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+};
+const BASE = [62, 396];
+const SUMMIT = [232, 66];
+function stepPoint(i, total) {
+  if (i === 0) return BASE;
+  if (i === total) return SUMMIT;
+  const r = i / total;
+  const swing = (i % 2 ? 1 : -1) * 46 * (1 - r * 0.75);
+  return [BASE[0] + (SUMMIT[0] - BASE[0]) * r ** 0.75 + swing, BASE[1] + (SUMMIT[1] - BASE[1]) * r];
+}
+function drawMountain() {
+  const { total, camps } = state;
+  const steps = Array.from({ length: total + 1 }, (_, i) => stepPoint(i, total));
+  const root = $("mountain");
+  root.append(
+    svg("path", { class: "far", d: "M-400 420 L-150 250 L-70 300 L60 170 L120 225 L330 110 L420 190 L520 130 L800 420Z" }),
+    svg("path", { class: "rock", d: "M-60 420 L40 300 L78 262 L110 232 L150 160 L186 128 L232 60 L262 112 L292 150 L318 214 L362 262 L392 330 L460 420Z" }),
+    svg("path", { class: "snow", d: "M232 60 L262 112 L272 125 L254 119 L242 136 L228 116 L212 132 L202 105Z" }),
+    svg("polyline", { class: "trail", points: steps.join(" ") }),
+  );
+  steps.slice(1).forEach(([x, y], index) => {
+    const height = index + 1;
+    const mark = camps.includes(height)
+      ? svg("path", { class: "camp", d: `M${x - 13} ${y + 8} L${x} ${y - 13} L${x + 13} ${y + 8}Z` })
+      : svg("circle", { class: "step", cx: x, cy: y, r: total > 10 ? 4 : 5.5 });
+    mark.dataset.height = height;
+    root.append(mark);
+  });
+  const climber = svg("g", { class: "climber", id: "climber" });
+  climber.append(svg("circle", { r: 10 }));
+  root.append(climber);
+}
+function moveClimber(fell = false) {
+  const [x, y] = stepPoint(state.height, state.total);
+  $("climber").classList.toggle("fall", fell);
+  $("climber").style.transform = `translate(${x}px, ${y}px)`;
+  for (const mark of document.querySelectorAll("[data-height]")) {
+    mark.classList.toggle("done", Number(mark.dataset.height) <= state.height);
+  }
+  $("points").textContent = number(state.points);
+}
+
+// --- Screens ---
+function showQuestion(focus = true) {
+  const q = state.current;
+  const title = el("h2", { tabIndex: -1 }, rich(q.question));
+  const options = el("ul", { className: "options" }, q.options.map((o) =>
+    el("li", {}, el("button", {
+      className: `option${o.removed ? " removed" : ""}`,
+      disabled: o.removed,
+      onclick: () => choose(o.letter),
+    }, el("b", {}, `${o.letter}:`), el("span", {}, rich(o.text))))));
+  const helps = ["fifty", "hint", "chat"].filter((kind) => kind !== "chat" || state.hasChat).map((kind) =>
+    el("button", { className: "tool", disabled: !q.helpsLeft.includes(kind), onclick: () => help(kind) }, t[kind]));
+  const tools = el("div", { className: "tools" }, helps,
+    el("button", { className: "tool quiet last", onclick: () => $("stop").showModal() }, t.stop));
+  // role=status announces the help to screen readers when it appears.
+  const notes = el("div", { id: "notes", role: "status" });
+  panel.className = "panel";
+  panel.replaceChildren(
+    el("p", { className: "meta" }, el("b", {}, t.question(q.number, state.total)), el("span", {}, t.stake(number(q.pointsIfRight)))),
+    title, options, tools, notes,
+  );
+  if (q.hint) notes.append(el("div", { className: "note" }, el("p", {}, el("b", {}, t.hintIs), rich(q.hint))));
+  if (q.quote) notes.append(el("div", { className: "note" }, el("p", {}, el("b", {}, t.quoteIs), rich(q.quote))));
+  if (focus) title.focus();
+}
+
+async function help(kind) {
+  const next = await call("help", { kind });
+  if (!next) return;
+  setState(next);
+  showQuestion();
+}
+
+async function choose(letter) {
+  const buttons = [...panel.querySelectorAll(".option")];
+  if (buttons.every((b) => b.disabled)) return;
+  for (const b of buttons) b.disabled = true;
+  const question = state.current;
+  const before = state.height;
+  const result = await call("answer", { number: question.number, letter });
+  if (!result) return;
+  setState(result.state);
+  moveClimber(!result.correct);
+
+  const index = (l) => "ABCD".indexOf(l);
+  buttons[index(result.correctLetter)].classList.add("right");
+  if (!result.correct) {
+    buttons[index(letter)].classList.add("wrong");
+    missed.push({ question: question.question, correct: result.correctText });
+  }
+  panel.querySelector(".tools").remove();
+  $("notes").remove();
+
+  const verdict = el("p", { className: `verdict ${result.correct ? "right" : "wrong"}`, tabIndex: -1 },
+    `${result.correct ? "✓" : "✗"} ${result.correct ? t.right : t.wrong}`);
+  const contest = el("button", { className: "tool quiet", onclick: async () => {
+    contest.disabled = true;
+    if (await call("contest")) contest.textContent = t.contested;
+  } }, t.contest);
+  const height = state.height;
+  const move = result.correct ? t.climbed(height) : height < before ? t.fell(height) : t.stay(height);
+  panel.append(el("div", { className: "feedback" },
+    verdict,
+    result.correct ? [] : el("p", {}, el("b", {}, t.was(result.correctLetter)), rich(result.correctText)),
+    el("p", {}, rich(result.why)),
+    result.tempting ? el("p", {}, el("b", {}, t.tempting), rich(result.tempting)) : [],
+    el("p", {}, move),
+    el("div", { className: "actions" },
+      el("button", { className: "primary", onclick: () => (state.over ? showEnding() : showQuestion()) }, state.over ? t.result : t.next),
+      contest),
+  ));
+  verdict.focus({ preventScroll: true });
+  panel.querySelector(".feedback").scrollIntoView({ block: "nearest" });
+}
+
+async function showEnding() {
+  const title = el("h2", { className: "big", lang: "la", tabIndex: -1 }, state.verdict);
+  panel.className = "panel ending";
+  panel.replaceChildren(
+    title,
+    el("p", {}, state.verdict === "Nondum" ? t.failed : t.passed),
+    el("p", {}, t.summary(state.right, state.total, number(state.points))),
+    missed.length === 0 ? "" : el("section", {}, el("h3", {}, t.review),
+      el("ul", {}, missed.map((m) => el("li", {}, rich(m.question), " ", el("b", {}, rich(m.correct)))))),
+    el("p", { className: "back" }, t.back),
+  );
+  title.focus();
+  await call("finish");
+}
+
+function setState(next) {
+  state = next;
+}
+
+// --- Start ---
+$("stop-no").onclick = () => $("stop").close();
+$("stop-yes").onclick = async () => {
+  $("stop").close();
+  const next = await call("stop");
+  if (!next) return;
+  setState(next);
+  showEnding();
+};
+
+const first = await call("state");
+if (first) {
+  const lang = first.lang in STRINGS ? first.lang : "en";
+  t = STRINGS[lang];
+  number = (value) => value.toLocaleString(lang, { useGrouping: true });
+  document.documentElement.lang = lang;
+  setState(first);
+  document.title = `Ascensus: ${state.topic}`;
+  $("topic").textContent = state.topic;
+  $("points-label").textContent = t.points;
+  $("stop-text").textContent = t.stopText;
+  $("stop-yes").textContent = t.stopYes;
+  $("stop-no").textContent = t.stopNo;
+  drawMountain();
+  moveClimber();
+  if (state.over) showEnding();
+  else showQuestion(false);
+}
+</script>
+</body>
+</html>
