@@ -38,15 +38,15 @@ You need [Node.js](https://nodejs.org) 18 or later.
 
 Claude Code:
 
-    claude plugin marketplace add emanuelefricano93/comprendum
-    claude plugin install comprendum@comprendum
+    claude plugin marketplace add emanuelefricano93/ai-plugins
+    claude plugin install comprendum@emanuelefricano
 
 At your first answer Claude Code may ask for permission to run `ascensus.mjs`, the script that keeps the score. Choose the option not to ask again and the quiz will not be interrupted.
 
 GitHub Copilot CLI (not tested yet):
 
-    copilot plugin marketplace add emanuelefricano93/comprendum
-    copilot plugin install comprendum@comprendum
+    copilot plugin marketplace add emanuelefricano93/ai-plugins
+    copilot plugin install comprendum@emanuelefricano
 
 ## Development
 

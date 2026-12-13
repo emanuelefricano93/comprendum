@@ -38,15 +38,15 @@ Serve [Node.js](https://nodejs.org) 18 o superiore.
 
 Claude Code:
 
-    claude plugin marketplace add emanuelefricano93/comprendum
-    claude plugin install comprendum@comprendum
+    claude plugin marketplace add emanuelefricano93/ai-plugins
+    claude plugin install comprendum@emanuelefricano
 
 Alla prima risposta Claude Code può chiederti il permesso di eseguire `ascensus.mjs`, lo script che tiene il punteggio: scegli l'opzione per non richiederlo più e il quiz non si interromperà.
 
 GitHub Copilot CLI (non ancora provato):
 
-    copilot plugin marketplace add emanuelefricano93/comprendum
-    copilot plugin install comprendum@comprendum
+    copilot plugin marketplace add emanuelefricano93/ai-plugins
+    copilot plugin install comprendum@emanuelefricano
 
 ## Sviluppo
 
