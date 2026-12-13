@@ -1,7 +1,7 @@
 {
   "name": "comprendum",
   "version": "0.1.0",
-  "description": "Comprendo? Scoprilo. Giochi per verificare se hai davvero capito l'argomento della chat.",
+  "description": "Do you really understand what you just discussed? Find out with a quiz on your chat, or on any topic.",
   "author": { "name": "emanuelefricano" },
   "license": "MIT",
   "keywords": ["quiz", "learning", "comprehension", "game"]

@@ -1,62 +1,68 @@
 # Comprendum
 
-> *Comprendo? Scoprilo.*
+> *Comprendo?* Do I understand? Find out.
 
-Un plugin per Claude Code e GitHub Copilot CLI che ti mette alla prova su ciò di cui hai appena parlato in chat.
+**English** · [Italiano](README.it.md)
 
-## Ascensus, il quiz a scalata
+A plugin for Claude Code and GitHub Copilot CLI that quizzes you on what you have just discussed in the chat.
 
-Una domanda alla volta, quattro opzioni, difficoltà crescente.
+![A game of Ascensus in the browser: four right answers, one mistake and the verdict Comprendo!](docs/ascensus.gif)
 
-    /comprendum:quiz                    # chiede argomento e numero di domande
-    /comprendum:quiz 5 chat             # 5 domande su questa chat
-    /comprendum:quiz 10 random          # 10 domande su un argomento a sorpresa
-    /comprendum:quiz 15 React hooks     # 15 domande su un argomento scelto da te
-    /comprendum:quiz 5 chat web         # si gioca nel browser
+## Ascensus, the climbing quiz
 
-- Ogni risposta giusta sale di un gradino e raddoppia i punti.
-- Un errore ti riporta all'ultimo campo raggiunto, ma la scalata continua.
-- Aiuti, una volta ciascuno: **50:50**, **indizio**, **torna alla chat** (solo nei quiz sulla chat).
-- Puoi contestare una domanda o fermarti quando vuoi.
-- Con almeno il 70% di risposte giuste il verdetto è **Comprendo!**, altrimenti **Nondum** ("non ancora"). In ogni caso ti viene rispiegato ciò che hai sbagliato.
+One question at a time, four options, increasing difficulty.
 
-### Nel browser
+    /comprendum:quiz                    # asks for the topic and the number of questions
+    /comprendum:quiz 5 chat             # 5 questions on this chat
+    /comprendum:quiz 10 random          # 10 questions on a surprise topic
+    /comprendum:quiz 15 React hooks     # 15 questions on a topic you choose
+    /comprendum:quiz 5 chat web         # play in the browser
 
-Con `web` la partita si apre in una pagina: scalata animata e verdetto immediato. Alla fine il risultato torna nella chat, dove l'AI ti rispiega gli errori e puoi farle domande.
+- Each right answer climbs one step and doubles the points.
+- A mistake drops you to the last camp you reached, but the climb goes on.
+- Three helps, once each: **50:50**, **hint**, **back to the chat** (only in quizzes on the chat).
+- You can contest a question or stop at any time.
+- With at least 70% right answers the verdict is **Comprendo!** ("I understand"), otherwise **Nondum** ("not yet"). Either way, what you got wrong is explained again.
 
-La pagina è servita da un piccolo programma locale: è raggiungibile solo dal tuo computer, ha un indirizzo segreto diverso a ogni partita e si spegne da solo quando finisci, o dopo 30 minuti di inattività. Le domande passano dal terminale, quindi per non rovinarti la sorpresa guarda solo il browser.
+The quiz is played in the language you use in the chat.
 
-## Installazione
+### In the browser
 
-Serve [Node.js](https://nodejs.org) 18 o superiore.
+With `web` the game opens in a page, with an animated climb and an immediate verdict. At the end the result goes back to the chat, where the AI explains your mistakes and you can ask questions. The buttons and messages of the page are available in English and Italian; other languages use English.
+
+The page is served by a small local program: only your computer can reach it, its secret address changes with every game, and it shuts down when you finish or after 30 minutes of inactivity. The questions pass through the terminal, so look only at the browser to avoid spoilers.
+
+## Installation
+
+You need [Node.js](https://nodejs.org) 18 or later.
 
 Claude Code:
 
     claude plugin marketplace add emanuelefricano93/comprendum
     claude plugin install comprendum@comprendum
 
-Alla prima risposta Claude Code può chiederti il permesso di eseguire `ascensus.mjs`, lo script che tiene il punteggio: scegli l'opzione per non richiederlo più e il quiz non si interromperà.
+At your first answer Claude Code may ask for permission to run `ascensus.mjs`, the script that keeps the score. Choose the option not to ask again and the quiz will not be interrupted.
 
-GitHub Copilot CLI (non ancora provato):
+GitHub Copilot CLI (not tested yet):
 
     copilot plugin marketplace add emanuelefricano93/comprendum
     copilot plugin install comprendum@comprendum
 
-## Sviluppo
+## Development
 
-    node --test                  # test del motore di gioco
-    claude plugin validate .     # controllo dei manifest
-    claude --plugin-dir .        # prova senza installare
-    node skills/quiz/scripts/web.mjs demo   # pagina web con domande di esempio
+    node --test                  # tests of the game engine
+    claude plugin validate .     # check of the manifests
+    claude --plugin-dir .        # try it without installing
+    node skills/quiz/scripts/web.mjs demo   # web page with sample questions (in Italian)
 
-Le partite sono salvate in `~/.comprendum/games` (modificabile con `COMPRENDUM_HOME`): solo lettere e punteggi, mai il testo della chat.
+Chat games are saved in `~/.comprendum/games` (change it with `COMPRENDUM_HOME`): only letters and scores, never the text of the chat.
 
-## Prossimi giochi
+## Next games
 
-- **Doce me**: spieghi il concetto e l'AI cerca i buchi
-- **Errata**: trova l'errore nella spiegazione
-- Ripasso degli errori a distanza di giorni
+- **Doce me** ("teach me"): you explain the concept and the AI looks for the gaps
+- **Errata**: find the mistake in the explanation
+- Review of your mistakes some days later
 
-## Licenza
+## License
 
 [MIT](LICENSE)
