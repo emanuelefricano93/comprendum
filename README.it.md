@@ -53,7 +53,7 @@ GitHub Copilot CLI (non ancora provato):
     node --test                  # test del motore di gioco
     claude plugin validate .     # controllo dei manifest
     claude --plugin-dir .        # prova senza installare
-    node skills/quiz/scripts/web.mjs demo   # pagina web con domande di esempio
+    node skills/quiz/scripts/web.mjs demo it   # pagina web con domande di esempio
 
 Le partite sono salvate in `~/.comprendum/games` (modificabile con `COMPRENDUM_HOME`): solo lettere e punteggi, mai il testo della chat.
 

@@ -174,9 +174,9 @@ function serve(quiz) {
 
 try {
   const command = process.argv[2];
-  if (command === "demo") serve(parseQuiz(asset("demo.txt")));
+  if (command === "demo") serve(parseQuiz(asset(process.argv[3] === "it" ? "demo.it.txt" : "demo.en.txt")));
   else if (command === "play") serve(parseQuiz(readFileSync(0, "utf8")));
-  else throw new UsageError("usage: play < quiz.txt | demo");
+  else throw new UsageError("usage: play < quiz.txt | demo [en|it]");
 } catch (error) {
   if (!(error instanceof UsageError)) throw error;
   console.error(error.message);

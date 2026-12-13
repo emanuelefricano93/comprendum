@@ -1,0 +1,63 @@
+lang: en
+topic: How DNS works
+mode: chat
+
+Q: All caches are empty. Which DNS server does your computer ask directly?
++ Only the resolver, which then asks the others
+= Your computer asks once and waits: the resolver does the legwork.
+- The root server, which forwards the question
+= The root only points to the next server, and it answers the resolver.
+- The root, then .com, then the authoritative server
+= Those are the right steps, but the resolver takes them.
+- The authoritative server, which has the real data
+= At the start nobody knows its address yet.
+? Who asks, and who does the legwork?
+> The root replies: I don't know, but here is who manages .com.
+
+Q: You change a site's IP. Why do some people still reach the old one?
++ Their resolver keeps its copy until the TTL expires
+= Nobody pushes the change out: old copies simply have to expire.
+- The root servers have not been updated yet
+= Root servers never store the addresses of single sites.
+- The change is still being copied to every resolver
+= People call it propagation, but nothing is being sent.
+- The site has to be registered again
+= Registration is about the name, not its address.
+? Who is really answering them?
+> Every record has a TTL.
+
+Q: Why not set every TTL to 30 seconds, forever?
++ Resolvers would repeat the same lookups far more often
+= Copies expire constantly, so you lose most of what caching gives you.
+- Old copies would stay around for longer
+= That is the problem with long TTLs.
+- Records would no longer be signed
+= Signing depends on DNSSEC, not on the TTL.
+- You would have to enter the records again
+= Only the cached copy expires, not the original.
+? What does a cache save you?
+> Every record has a TTL.
+
+Q: You move your website by changing only its A record. What happens to email?
++ Nothing: mail follows the MX record
+= Senders look up the MX record, which you did not touch.
+- It moves to the new server with the site
+= Same domain, but a different record.
+- It stops until you update the MX record
+= The old mail server still works and is still listed.
+- It is split between the two servers
+= That happens to site visits, not to mail.
+? Which record does a mail sender look up?
+> MX: servers that receive the mail of the domain.
+
+Q: A domain is signed with DNSSEC. Can the café Wi-Fi still see which name you look up?
++ Yes, a signature proves origin but hides nothing
+= DNSSEC proves the answer is authentic. Hiding the question takes DoH or DoT.
+- No, DNSSEC encrypts the question and the answer
+= Signing and encrypting both use cryptography, but only one of them hides the content.
+- No, only the resolver can read the question
+= That would be true with DoH or DoT.
+- Yes, but only if the resolver skips the check
+= The check decides what to trust, not who can read it.
+? Can you read a signed letter?
+> Classic DNS travels in the clear.

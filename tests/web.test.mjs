@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parseQuiz } from "../skills/quiz/scripts/quiz-text.mjs";
 
 const script = fileURLToPath(new URL("../skills/quiz/scripts/web.mjs", import.meta.url));
-const demoText = readFileSync(new URL("../skills/quiz/assets/demo.txt", import.meta.url), "utf8");
+const demoText = readFileSync(new URL("../skills/quiz/assets/demo.it.txt", import.meta.url), "utf8");
 const demo = parseQuiz(demoText);
 const env = { ...process.env, COMPRENDUM_NO_OPEN: "1" };
 
@@ -32,6 +32,13 @@ async function start() {
     },
   };
 }
+
+test("the sample quizzes are valid in both languages", () => {
+  for (const lang of ["en", "it"]) {
+    const quiz = parseQuiz(readFileSync(new URL(`../skills/quiz/assets/demo.${lang}.txt`, import.meta.url), "utf8"));
+    assert.deepEqual([quiz.lang, quiz.questions.length], [lang, 5]);
+  }
+});
 
 test("a web game runs to the end and reports what was missed", async () => {
   const g = await start();
