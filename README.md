@@ -51,7 +51,7 @@ GitHub Copilot CLI (not tested yet):
 ## Development
 
     node --test                  # tests of the game engine
-    claude plugin validate .     # check of the manifests
+    claude plugin validate .     # check of the manifest
     claude --plugin-dir .        # try it without installing
     node skills/quiz/scripts/web.mjs demo   # web page with sample questions (demo it: in Italian)
 
