@@ -16,7 +16,7 @@ Una domanda alla volta, quattro opzioni, difficoltà crescente.
     /comprendum:quiz 5 chat             # 5 domande su questa chat
     /comprendum:quiz 10 random          # 10 domande su un argomento a sorpresa
     /comprendum:quiz 15 React hooks     # 15 domande su un argomento scelto da te
-    /comprendum:quiz 5 chat web         # si gioca nel browser
+    /comprendum:quiz 5 chat terminal    # si gioca nel terminale invece che nel browser
 
 - Ogni risposta giusta sale di un gradino e raddoppia i punti.
 - Un errore ti riporta all'ultimo campo raggiunto, ma la scalata continua.
@@ -24,13 +24,15 @@ Una domanda alla volta, quattro opzioni, difficoltà crescente.
 - Puoi contestare una domanda o fermarti quando vuoi.
 - Con almeno il 70% di risposte giuste il verdetto è **Comprendo!**, altrimenti **Nondum** ("non ancora"). In ogni caso ti viene rispiegato ciò che hai sbagliato.
 
-### Nel browser
+### Nel browser o nel terminale
 
-Con `web` la partita si apre in una pagina: scalata animata e verdetto immediato. Alla fine il risultato torna nella chat, dove l'AI ti rispiega gli errori e puoi farle domande.
+La partita si apre in una pagina: scalata animata e verdetto immediato. Alla fine il risultato torna nella chat, dove l'AI ti rispiega gli errori e puoi farle domande.
 
 Le domande sono nella lingua in cui scrivi in chat. Pulsanti e messaggi della pagina esistono in italiano e in inglese; per le altre lingue si usa l'inglese.
 
 La pagina è servita da un piccolo programma locale: è raggiungibile solo dal tuo computer, ha un indirizzo segreto diverso a ogni partita e si spegne da solo quando finisci, o dopo 30 minuti di inattività. Le domande passano dal terminale, quindi per non rovinarti la sorpresa guarda solo il browser.
+
+Aggiungi `terminal` per giocare senza uscire dalla chat: le domande arrivano una alla volta, senza spoiler, e puoi chiedere spiegazioni strada facendo. Si gioca così anche dove il browser non può aprirsi, per esempio via SSH.
 
 ## Installazione
 

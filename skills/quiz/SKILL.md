@@ -1,7 +1,7 @@
 ---
 name: quiz
 description: Ascensus, a multiple-choice climbing quiz that checks whether the user really understood what was discussed in this chat, a topic they name, or a random one. Use when the user asks to be quizzed, tested or questioned on a topic ("quizzami", "interrogami", "fammi un quiz", "ho capito davvero?").
-argument-hint: "[5|10|15] [chat | random | topic] [web]"
+argument-hint: "[5|10|15] [chat | random | topic] [terminal]"
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/ascensus.mjs *) Bash(node ${CLAUDE_SKILL_DIR}/scripts/web.mjs *)
 ---
 
@@ -32,11 +32,11 @@ Take the number of questions and the topic from the user's request. Ask only for
 
 - Topic: what we discussed in this chat, or a random one (they can also name a topic).
 - Questions: 5, 10 or 15.
-- Where to play: here in the chat, or in the browser (`web`). If you are asking anyway, include this; otherwise play here unless the request says web, browser or page.
+- Where to play: in the browser, without asking. Play here in the conversation only if the request says `terminal` or asks not to use the browser, or if the page cannot open on the user's screen (an SSH session, a container, a cloud machine). `chat` alone is the topic, not the place.
 
 For `chat`, the material is the conversation before the quiz. If there is too little of it for that many distinct questions, say so and offer fewer questions or another topic; never pad with trivia. For `random`, run `category` first: choose a specific, interesting topic within it and announce it.
 
-If the game is in the browser, go to "Playing in the browser" now. Otherwise continue here.
+Then go to "Playing in the browser", unless you are playing here: in that case continue below.
 
 Run the engine as a single plain command, with nothing chained to it, so that one approval covers the whole game.
 

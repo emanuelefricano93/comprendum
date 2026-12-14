@@ -16,7 +16,7 @@ One question at a time, four options, increasing difficulty.
     /comprendum:quiz 5 chat             # 5 questions on this chat
     /comprendum:quiz 10 random          # 10 questions on a surprise topic
     /comprendum:quiz 15 React hooks     # 15 questions on a topic you choose
-    /comprendum:quiz 5 chat web         # play in the browser
+    /comprendum:quiz 5 chat terminal    # play in the terminal instead of the browser
 
 - Each right answer climbs one step and doubles the points.
 - A mistake drops you to the last camp you reached, but the climb goes on.
@@ -26,11 +26,13 @@ One question at a time, four options, increasing difficulty.
 
 The quiz is played in the language you use in the chat.
 
-### In the browser
+### In the browser, or in the terminal
 
-With `web` the game opens in a page, with an animated climb and an immediate verdict. At the end the result goes back to the chat, where the AI explains your mistakes and you can ask questions. The buttons and messages of the page are available in English and Italian; other languages use English.
+The game opens in a page, with an animated climb and an immediate verdict. At the end the result goes back to the chat, where the AI explains your mistakes and you can ask questions. The buttons and messages of the page are available in English and Italian; other languages use English.
 
 The page is served by a small local program: only your computer can reach it, its secret address changes with every game, and it shuts down when you finish or after 30 minutes of inactivity. The questions pass through the terminal, so look only at the browser to avoid spoilers.
+
+Add `terminal` to play without leaving the chat: questions come one at a time, with no spoilers, and you can ask for explanations along the way. This is also how it plays where no browser can open, such as over SSH.
 
 ## Installation
 
