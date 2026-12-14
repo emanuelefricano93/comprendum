@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Web game: reads the questions from stdin (or from the argument after "play"), serves the game to this computer only,
+// Web game: reads the questions from stdin (or from the argument after "play", where ¶ may replace line breaks), serves the game to this computer only,
 // prints the result as JSON when the player finishes, then exits.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -28,7 +28,16 @@ async function readStdin() {
   }
   clearTimeout(timer);
   if (!text.trim()) throw missing;
+  checkAccents(text);
   return text.replace(/^\uFEFF/, "");
+}
+
+// Windows PowerShell replaces accented letters with "?" when it pipes text to a program.
+function checkAccents(text) {
+  const onlyAscii = /^[\x00-\x7F]*$/.test(text);
+  const english = /^lang:\s*en\b/m.test(text);
+  const damaged = text.includes("\uFFFD") || (onlyAscii && !english && /\S \? |\p{L}\?\p{L}/u.test(text));
+  if (damaged) throw new UsageError('accented letters were lost: pass the quiz as the argument after "play", not through a pipe');
 }
 
 function openBrowser(url) {
@@ -193,7 +202,7 @@ try {
   const command = process.argv[2];
   if (command === "demo") serve(parseQuiz(asset(process.argv[3] === "it" ? "demo.it.txt" : "demo.en.txt")));
   else if (command === "check") console.log("ready");
-  else if (command === "play") serve(parseQuiz(process.argv.length > 3 ? process.argv.slice(3).join(" ") : await readStdin()));
+  else if (command === "play") serve(parseQuiz(process.argv.length > 3 ? process.argv.slice(3).join(" ").replace(/ ?¶ ?/g, "\n") : await readStdin()));
   else throw new UsageError("usage: check | play < quiz.txt | demo [en|it]");
 } catch (error) {
   if (!(error instanceof UsageError)) throw error;

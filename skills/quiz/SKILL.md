@@ -82,11 +82,7 @@ Writing good questions:
 
 Here the page runs the game, so prepare every question in advance, following "Writing good questions" above. Say in one line that you are preparing the climb, and that the terminal may show the answers, so it is better to look only at the browser.
 
-Outside Claude Code (for example in Copilot CLI), run this harmless command first, on its own. Any approval the user gives to the script then happens here, where there is nothing to spoil:
-
-    node <skill directory>/scripts/web.mjs check
-
-Start it with one command, passing the quiz as plain text. Do not write it to a file, and do not print the questions in your text:
+In Claude Code, start it with one command, passing the quiz as plain text. Do not write it to a file, and do not print the questions in your text:
 
     node <skill directory>/scripts/web.mjs play <<'COMPRENDUM'
     lang: it
@@ -108,12 +104,21 @@ Start it with one command, passing the quiz as plain text. Do not write it to a 
     Q: <next question, and so on>
     COMPRENDUM
 
-In PowerShell there is no `<<`: pass the same text as the last argument. Write the command exactly in this form, starting with `node`, with no variables, pipes or other commands, because Copilot CLI asks again, showing the answers, for anything more complex. `'@` goes at the very start of its line. Use “ ” instead of straight double quotes in the texts, since some versions of PowerShell lose them:
+### Outside Claude Code
 
-    node <skill directory>/scripts/web.mjs play @'
-    lang: it
-    ...
-    '@
+In Copilot CLI and other tools, a command of several lines asks for approval every time and shows the answers. Run two commands of a single line instead, each on its own, starting with `node` and with no variables, pipes or redirections. The first is harmless, so that the user can approve the script for the whole session before there is anything to spoil; tell them so:
+
+    node <skill directory>/scripts/web.mjs check
+    node <skill directory>/scripts/web.mjs play 'lang: it ¶ topic: ... ¶ mode: topic ¶ Q: ... ¶ + ... ¶ = ... ¶ - ... ¶ = ... ¶ - ... ¶ = ... ¶ - ... ¶ = ... ¶ ? ... ¶ Q: ...'
+
+The second is the same text as above, with ` ¶ ` in place of every line break, also inside ``` blocks. It must be the argument, not piped: Windows PowerShell turns accented letters into `?` in a pipe. Inside the single quotes:
+
+- Apostrophes: double them in PowerShell (`l''indirizzo`), write `'\''` in bash and zsh. Never use the curly ’, which closes the text in PowerShell.
+- Quotation marks: write “ ”, never the straight ones, which Windows PowerShell loses. Avoid code that needs them.
+
+If the second command still asks for approval, the user may have to scroll to the end of the text with Space before "Yes" works. Mention it before you run it.
+
+### In every tool
 
 - Write the lines without indentation, and exactly 5, 10 or 15 questions, each with one `+` and three `-`.
 - `lang`: the user's language; the page speaks `it` and `en`, and uses English for the rest.

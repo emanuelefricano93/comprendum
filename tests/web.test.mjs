@@ -11,8 +11,8 @@ const demoText = readFileSync(new URL("../skills/quiz/assets/demo.it.txt", impor
 const demo = parseQuiz(demoText);
 const env = { ...process.env, COMPRENDUM_NO_OPEN: "1" };
 
-async function start() {
-  const child = spawn(process.execPath, [script, "play"], { env });
+async function start(args = []) {
+  const child = spawn(process.execPath, [script, "play", ...args], { env });
   let output = "";
   child.stdout.on("data", (d) => (output += d));
   const closed = new Promise((resolve) => child.on("close", resolve));
@@ -125,7 +125,21 @@ test("the quiz can also arrive as an argument or from a Windows pipe", async () 
     if (input) child.stdin.end(input); // Otherwise stdin stays open, as it does in Copilot CLI.
   });
   assert.match(await opened([demoText]), /^Ascensus: http/);
+  assert.match(await opened([demoText.trim().replaceAll("\n", " ¶ ")]), /^Ascensus: http/);
   assert.match(await opened([], `\uFEFF${demoText.replaceAll("\n", "\r\n")}`), /^Ascensus: http/);
+});
+
+test("accented letters lost by the shell are refused, and kept in an argument", async () => {
+  const damaged = demoText.replace(/[^\x00-\x7F]/g, "?");
+  const r = spawnSync(process.execPath, [script, "play"], { input: damaged, encoding: "utf8", env });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /accented letters were lost/);
+
+  const g = await start([demoText.trim().replaceAll("\n", " ¶ ")]);
+  const { data } = await g.post("state");
+  assert.equal(data.current.question, demo.questions[0].question);
+  assert.deepEqual(data.current.options.map((o) => o.text).sort(), [demo.questions[0].correct, ...demo.questions[0].wrong].map((o) => o.text).sort());
+  g.child.kill();
 });
 
 test("a missing quiz is reported instead of waiting forever", async () => {
