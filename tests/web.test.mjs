@@ -114,3 +114,25 @@ test("code blocks may contain the marks of the format", () => {
   assert.equal(questions[0].question, `What does it do?\n${code}`);
   assert.equal(questions[0].wrong.length, 3);
 });
+
+test("the quiz can also arrive as an argument or from a Windows pipe", async () => {
+  const opened = (args, input) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [script, "play", ...args], { env });
+    let out = "";
+    child.stdout.on("data", (d) => { out += d; child.kill(); });
+    child.stderr.on("data", (d) => { out += d; });
+    child.on("close", () => resolve(out));
+    if (input) child.stdin.end(input); // Otherwise stdin stays open, as it does in Copilot CLI.
+  });
+  assert.match(await opened([demoText]), /^Ascensus: http/);
+  assert.match(await opened([], `\uFEFF${demoText.replaceAll("\n", "\r\n")}`), /^Ascensus: http/);
+});
+
+test("a missing quiz is reported instead of waiting forever", async () => {
+  const child = spawn(process.execPath, [script, "play"], { env });
+  let error = "";
+  child.stderr.on("data", (d) => (error += d));
+  const code = await new Promise((resolve) => child.on("close", resolve));
+  assert.equal(code, 1);
+  assert.match(error, /no quiz received/);
+});

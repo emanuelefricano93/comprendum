@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Web game: reads the questions from stdin, serves the game to this computer only,
+// Web game: reads the questions from stdin (or from the argument after "play"), serves the game to this computer only,
 // prints the result as JSON when the player finishes, then exits.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -11,8 +11,25 @@ import { parseQuiz } from "./quiz-text.mjs";
 const IDLE_MS = 30 * 60_000;
 const FINISHED_IDLE_MS = 2 * 60_000;
 const MAX_BODY = 1000;
+const STDIN_WAIT_MS = 10_000;
 
 const asset = (name) => readFileSync(new URL(`../assets/${name}`, import.meta.url), "utf8");
+
+// Without a limit, a shell that never sends the quiz would leave the player waiting forever.
+async function readStdin() {
+  const missing = new UsageError("no quiz received: send it to the standard input of this command");
+  if (process.stdin.isTTY) throw missing;
+  const timer = setTimeout(() => process.stdin.destroy(missing), STDIN_WAIT_MS);
+  process.stdin.setEncoding("utf8");
+  let text = "";
+  for await (const chunk of process.stdin) {
+    clearTimeout(timer);
+    text += chunk;
+  }
+  clearTimeout(timer);
+  if (!text.trim()) throw missing;
+  return text.replace(/^\uFEFF/, "");
+}
 
 function openBrowser(url) {
   if (process.env.COMPRENDUM_NO_OPEN) return;
@@ -20,7 +37,7 @@ function openBrowser(url) {
     process.platform === "darwin" ? ["open", [url]]
     : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]]
     : ["xdg-open", [url]];
-  const child = spawn(command, args, { stdio: "ignore", detached: true });
+  const child = spawn(command, args, { stdio: "ignore", detached: true, windowsHide: true });
   child.on("error", () => {}); // The URL is printed anyway.
   child.unref();
 }
@@ -175,8 +192,9 @@ function serve(quiz) {
 try {
   const command = process.argv[2];
   if (command === "demo") serve(parseQuiz(asset(process.argv[3] === "it" ? "demo.it.txt" : "demo.en.txt")));
-  else if (command === "play") serve(parseQuiz(readFileSync(0, "utf8")));
-  else throw new UsageError("usage: play < quiz.txt | demo [en|it]");
+  else if (command === "check") console.log("ready");
+  else if (command === "play") serve(parseQuiz(process.argv.length > 3 ? process.argv.slice(3).join(" ") : await readStdin()));
+  else throw new UsageError("usage: check | play < quiz.txt | demo [en|it]");
 } catch (error) {
   if (!(error instanceof UsageError)) throw error;
   console.error(error.message);

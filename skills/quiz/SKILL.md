@@ -82,6 +82,10 @@ Writing good questions:
 
 Here the page runs the game, so prepare every question in advance, following "Writing good questions" above. Say in one line that you are preparing the climb, and that the terminal may show the answers, so it is better to look only at the browser.
 
+Outside Claude Code (for example in Copilot CLI), run this harmless command first, on its own. Any approval the user gives to the script then happens here, where there is nothing to spoil:
+
+    node <skill directory>/scripts/web.mjs check
+
 Start it with one command, passing the quiz as plain text. Do not write it to a file, and do not print the questions in your text:
 
     node <skill directory>/scripts/web.mjs play <<'COMPRENDUM'
@@ -104,13 +108,20 @@ Start it with one command, passing the quiz as plain text. Do not write it to a 
     Q: <next question, and so on>
     COMPRENDUM
 
+In PowerShell there is no `<<`: pass the same text as the last argument. Write the command exactly in this form, starting with `node`, with no variables, pipes or other commands, because Copilot CLI asks again, showing the answers, for anything more complex. `'@` goes at the very start of its line. Use “ ” instead of straight double quotes in the texts, since some versions of PowerShell lose them:
+
+    node <skill directory>/scripts/web.mjs play @'
+    lang: it
+    ...
+    '@
+
 - Write the lines without indentation, and exactly 5, 10 or 15 questions, each with one `+` and three `-`.
 - `lang`: the user's language; the page speaks `it` and `en`, and uses English for the rest.
 - Answers have no letter: the page shuffles them. Explanations are one or two sentences.
 - The hint is a nudge, never the answer. The quote is the relevant passage of the conversation, for `chat` only; it must not state the answer outright.
 - Texts may use `` `code` `` and ``` blocks, no other Markdown. In code, put a space between a brace and a quote (`{ "a": 1 }`), or the user may be asked to approve a command that shows the answers.
 
-The command opens the browser and ends only when the game does, which can take many minutes: run it in the background if your tool allows it, otherwise with the longest timeout. If it rejects the quiz, fix what the message says and run it again. Give the user the address it prints, in case the page did not open, then wait for it to end without polling.
+The command opens the browser and ends only when the game does, which can take many minutes: run it in the background if your tool allows it, otherwise with the longest timeout. If it rejects the quiz, fix what the message says and run it again. Give the user the address it prints, in case the page did not open, then wait for it to end without polling. If nothing will tell you when it ends, ask the user to write to you after the last question, and read the output then.
 
 Its last line of output is the result: the verdict, the score and every answer, with the helps used. `finished: false` means the player left before the end. Read it and go to the ending. First settle any answer marked `contested`: reconsider it honestly, and if the question was wrong or ambiguous, admit it and say how the result would change.
 
