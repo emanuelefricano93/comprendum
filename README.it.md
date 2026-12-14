@@ -45,10 +45,14 @@ Claude Code:
 
 Alla prima risposta Claude Code può chiederti il permesso di eseguire `ascensus.mjs`, lo script che tiene il punteggio: scegli l'opzione per non richiederlo più e il quiz non si interromperà.
 
-GitHub Copilot CLI (non ancora provato):
+GitHub Copilot CLI (beta, provato su Windows):
 
     copilot plugin marketplace add emanuelefricano93/ai-plugins
     copilot plugin install comprendum@emanuelefricano93
+
+Copilot può chiederti di approvare il comando che avvia la partita, e quel comando contiene le risposte. Se non vuoi vederle, aggiungi `terminal` per giocare nella chat.
+
+Se su Windows un aggiornamento fallisce con "Accesso negato" (os error 5), probabilmente qualcosa sta ancora usando la cartella del plugin. Chiudi Copilot e la pagina del quiz, aspetta che la partita si spenga (al massimo 30 minuti) o riavvia il computer, poi aggiorna di nuovo.
 
 ## Sviluppo
 

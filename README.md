@@ -45,10 +45,14 @@ Claude Code:
 
 At your first answer Claude Code may ask for permission to run `ascensus.mjs`, the script that keeps the score. Choose the option not to ask again and the quiz will not be interrupted.
 
-GitHub Copilot CLI (not tested yet):
+GitHub Copilot CLI (beta, tried on Windows):
 
     copilot plugin marketplace add emanuelefricano93/ai-plugins
     copilot plugin install comprendum@emanuelefricano93
+
+Copilot may ask you to approve the command that starts the game, and that command contains the answers. If you do not want to see them, add `terminal` to play in the chat.
+
+If an update fails on Windows with "Access is denied" (os error 5), something is probably still using the plugin folder. Close Copilot and the quiz page, wait for the game to shut down (up to 30 minutes) or restart the computer, then update again.
 
 ## Development
 
